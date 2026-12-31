@@ -1,7 +1,9 @@
 # VK definition (PLAN.md section 1). Tune against benchmarks.
 vk:
   min_gain_m: 1000
-  max_length_km: 5.0
+  max_length_km: 6.0
+  # Candidates up to this length are marked official_length (usual VK race length).
+  official_max_length_km: 5.0
   max_descent_m: 50
   max_top_elevation_m: 3800
   highways: [path, footway, track, steps, bridleway]

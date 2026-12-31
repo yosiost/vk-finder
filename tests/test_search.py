@@ -60,12 +60,27 @@ def test_1050_m_in_4_2_km_with_30_m_descent_is_a_candidate():
     assert c.top_ele == pytest.approx(2050, abs=1)
     assert c.access_m == 0
     assert c.coords[0] == pytest.approx(at(0)) and c.coords[-1] == pytest.approx(at(4200))
+    assert c.official_length is True
 
 
-def test_too_long_is_rejected():
+def test_1050_m_in_6_km_is_a_candidate_without_official_length():
     profile, ways = [(0, 1000), (6000, 2050)], [trail(1, 0, 6000), road()]
+    (c,) = [c for c in run(profile, ways) if c.start == 0]
+    assert c.length_m == pytest.approx(6000, abs=5)
+    assert c.official_length is False
+
+
+def test_1000_m_in_6_3_km_is_rejected_for_length():
+    profile, ways = [(0, 1000), (6300, 2000)], [trail(1, 0, 6300), road()]
     assert run(profile, ways) == []
-    assert run(profile, ways, relaxed(max_length_km=6.5))
+    assert run(profile, ways, relaxed(max_length_km=6.5))  # only the length rejects it
+
+
+@pytest.mark.parametrize("metres, official", [(4990, True), (5010, False)])
+def test_official_length_limit_is_5_km(metres, official):
+    profile, ways = [(0, 1000), (metres, 2050)], [trail(1, 0, metres), road()]
+    (c,) = [c for c in run(profile, ways) if c.start == 0]
+    assert c.official_length is official
 
 
 def test_an_80_m_dip_is_rejected():

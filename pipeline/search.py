@@ -25,6 +25,7 @@ class Candidate:
     access_m: float
     coords: list
     way_ids: list
+    official_length: bool
 
 
 def summits(graph: Graph, radius_m: float, max_top_m: float) -> list[int]:
@@ -55,13 +56,14 @@ def _check(graph, dem, vk, label, access_m, summit) -> Candidate | None:
     start_ele, top = graph.nodes[start][2], float(ele.max())
     if (
         graph.nodes[summit][2] - start_ele < vk["min_gain_m"]
-        or length > vk["max_length_km"] * 1000
+        or round(length) > vk["max_length_km"] * 1000
         or descent > vk["max_descent_m"]
         or top > vk["max_top_elevation_m"]
     ):
         return None
     return Candidate(
-        start, summit, length, gain, descent, start_ele, top, access_m, coords, way_ids
+        start, summit, length, gain, descent, start_ele, top, access_m, coords, way_ids,
+        official_length=round(length) <= vk["official_max_length_km"] * 1000,
     )
 
 
@@ -97,7 +99,7 @@ def search_from(graph: Graph, dem, vk: dict, summit: int, access: dict) -> list[
             # Climbing on the way down is height lost on the way up.
             new_descent = descent + edge.up
             if (
-                new_length <= max_length
+                round(new_length) <= max_length
                 and new_descent <= vk["max_descent_m"]
                 and graph.nodes[edge.b][2] <= vk["max_top_elevation_m"]
             ):

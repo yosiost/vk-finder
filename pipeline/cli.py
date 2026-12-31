@@ -73,6 +73,7 @@ def report(candidates: list):
         typer.echo(
             f"  {c.length_m / 1000:.2f} km  +{c.gain_m:.0f} m  -{c.descent_m:.0f} m  "
             f"{c.start_ele:.0f} -> {c.top_ele:.0f} m  access {c.access_m:.0f} m  "
+            f"official_length: {str(c.official_length).lower()}  "
             f"start {lat1:.5f},{lon1:.5f}  top {lat2:.5f},{lon2:.5f}"
         )
 

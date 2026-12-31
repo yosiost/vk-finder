@@ -1,7 +1,7 @@
 # vk-finder
 
-Find every runnable Vertical Kilometer (VK: at least 1,000 m of climb in at most 5 km) from open
-data, and show them on a static map. See [PLAN.md](PLAN.md).
+Find every runnable Vertical Kilometer (VK: at least 1,000 m of climb in at most 6 km; up to 5 km
+is marked as official length) from open data, and show them on a static map. See [PLAN.md](PLAN.md).
 
 Status: prototype. Candidates can be listed for one small area; no dedupe, scoring or map yet.
 
