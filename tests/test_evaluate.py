@@ -1,10 +1,11 @@
 """Recall against races, on synthetic courses running due north."""
 
+import csv
 import math
 
 import pytest
 
-from benchmarks.courses import Race, load_races, parse_track
+from benchmarks.courses import RACES_CSV, Race, load_races, parse_track
 from benchmarks.evaluate import covered, evaluate, explain, match, report
 from benchmarks.osm_routes import is_vk_route
 from pipeline.graph import build_graph
@@ -112,6 +113,19 @@ def test_route_names():
     assert is_vk_route({"route": "hiking", "name": "Kilomètre Vertical de Jarrier"})
     assert not is_vk_route({"route": "hiking", "name": "Tour du lac"})
     assert not is_vk_route({"route": "bicycle", "name": "Vertical"})
+
+
+def test_weak_sources_stay_unverified():
+    with open(RACES_CSV, newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    strong = {"organiser GPX", "organiser KML", "race page", "OSM route"}
+    weak = {"archive site", "Wikipedia", "news article", "federation calendar"}
+    for row in rows:
+        assert row["source"] in strong | weak, row["name"]
+        if row["source"] in weak:
+            assert row["status"] == "unverified", row["name"]
+        if row["status"] == "unverified":
+            assert row["note"], row["name"]  # why it is still unverified
 
 
 def test_race_list():

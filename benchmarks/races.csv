@@ -1,34 +1,34 @@
-name,start_lat,start_lon,finish_lat,finish_lon,gain_m,length_km,url,status,course
-Vertical du Mont-Blanc,45.92359,6.869148,45.936938,6.852599,1000,3.8,https://www.marathonmontblanc.fr/courses/km-vertical,ok,https://www.google.com/maps/d/kml?mid=16aWsmbbQyJRNd_nmS8ucNBLxWP_JMfFE&forcekml=1
-Verticale du Grand Serre,45.00734,5.80351,45.00526,5.82623,1000,1.8,https://vgs.run/fr/race/,ok,
-KV de Manigod,45.853161,6.416747,45.864943,6.443272,1000,2.9,https://manigodtrail.com/kilometre-vertical/,ok,osm:20336332
-KV de Crève-Tête,45.461221,6.441835,45.450707,6.467668,971,2.7,https://rando.vanoise.com/trek/70684-K.-V.-de-Creve-Tete,ok,osm:14352178
-MelaVertical,46.203747,10.132797,46.217601,10.119881,1000,3.4,https://www.melavertical.it/info.html,ok,https://www.melavertical.it/percorso/melavertical.gpx
-Trentapassi Vertical Race,45.74988,10.08652,45.77088,10.08562,1050,3.4,https://www.trentapassiskyrace.it/percorso-vertical/,ok,https://www.trentapassiskyrace.it/data/VerticalRace2016.gpx
-Grèste de la Mughéra Vertical Kilometer,45.814318,10.793627,45.828285,10.791907,1080,3.7,https://www.limonextreme.com/vertical-kilometer,ok,https://www.limonextreme.com/map/vertical.gpx
-Olympus Vertical,40.08677,22.40738,40.08943,22.38567,1024,4.3,https://www.olympus-marathon.com/en/races/olympus-vertical,ok,https://www.olympus-marathon.com/gpx/olympus-vertical.gpx
-Lone Peak Vertical Kilometer,45.28349,-111.40129,45.27798,-111.45007,1097,4.5,https://runtherut.com/lone-peak-vertical-kilometer/,ok,https://runtherut.com/wp-content/uploads/2026/08/Lone-Peak-Vertical-Kilometer.gpx
-Santana Vertical Kilometer,32.792637,-16.91845,32.76145,-16.933453,1003,4.8,https://madeiraskyrunning.com/prova/santana-vertical-kilometer/,ok,https://www.google.com/maps/d/kml?mid=1iLbWZ5VZ1UC6yE5DSMglWBDMuzQnPAYw&forcekml=1
-Mt. Awa Vertical Kilometer,,,,,1100,5.5,https://vkworldcircuit.com/awa-japan-2019/,unverified,
-Transvulcania Vertical Kilometer,,,,,1203,7.6,https://vkworldcircuit.com/transvulcania-vertical-2019/,unverified,
-Sea to Summit Blåmann Vertical,,,,,1044,2.7,https://vkworldcircuit.com/blamann-vertical-2019/,unverified,
-Zegama-Aizkorri Vertical Kilometer,,,,,1015,,https://vkworldcircuit.com/zegama-vertical-2018/,unverified,
-Kilomètre Vertical Face de Bellevarde,,,,,970,3.0,https://vkworldcircuit.com/face-de-bellevarde-2018/,unverified,
-DoloMyths Run Vertical Kilometer,,,,,1000,2.6,https://vkworldcircuit.com/dolomyths-run-vertical-kilometer-2018/,unverified,
-KM Vertical Fuente Dé,,,,,972,2.6,https://carreraverticalpicosdeeuropa.com/trazado-de-la-carrera/,unverified,
-Santa Caterina Vertical Kilometer,,,,,1000,2.9,https://vkworldcircuit.com/santa-caterina-vertical-kilometer-2017/,unverified,
-Vertical Cabanera,,,,,1463,5.2,https://vkworldcircuit.com/vertical-cabanera-2017/,unverified,
-Salomon Mamores VK,,,,,1000,5.0,https://vkworldcircuit.com/salomon-mamores-vk-2017/,unverified,
-Kilomètre Vertical de Fully,,,,,1000,1.9,https://kmvertical.ch/,unverified,
-Pico Mountain VK,,,,,1000,3.5,https://vkworldcircuit.com/pico-mountain-vk-2017/,unverified,
-KV Chiavenna-Lagùnc,,,,,1000,3.2,https://www.kilometroverticalelagunc.it/kv-lagunc/,unverified,
-Kilomètre Vertical de Nantaux-Montriond,,,,,,,https://www.ledauphine.com/sport/2025/09/14/la-haut-savoyarde-axelle-gachet-mollaret-pulverise-le-record-du-monde-du-kilometre-vertical-a-nantaux-montriond,unverified,
-Vertical KM Extreme Prali,,,,,,1.7,https://it.wikipedia.org/wiki/Chilometro_verticale,unverified,
-Pizzo Stella Skyrunning Vertical,,,,,1000,5.0,https://www.skyrunningitalia.it/pages/Calendario-gare-2027,unverified,
-Adamello Vertical Kilometer,,,,,1000,3.7,https://www.skyrunningitalia.it/pages/Calendario-gare-2027,unverified,
-Vertical Zucco,,,,,900,2.2,https://www.skyrunningitalia.it/pages/Calendario-gare-2027,unverified,
-Vertical del Lago di Como,,,,,1150,5.2,https://www.skyrunningitalia.it/pages/Calendario-gare-2027,unverified,
-Valle Stura Skyrace 4K Vertical,,,,,1000,4.0,https://www.skyrunningitalia.it/pages/Calendario-gare-2027,unverified,
-Vertical Rifugio Gastaldi,,,,,970,3.2,https://www.skyrunningitalia.it/pages/Calendario-gare-2027,unverified,
-VK70 Vertical Valmadrera,,,,,1010,3.3,https://www.skyrunningitalia.it/pages/Calendario-gare-2027,unverified,
-Morissolo Vertical,,,,,1070,3.9,https://www.skyrunningitalia.it/pages/Calendario-gare-2027,unverified,
+name,start_lat,start_lon,finish_lat,finish_lon,gain_m,length_km,url,status,course,source,note
+Vertical du Mont-Blanc,45.92359,6.869148,45.936938,6.852599,1000,3.8,https://www.marathonmontblanc.fr/courses/km-vertical,ok,https://www.google.com/maps/d/kml?mid=16aWsmbbQyJRNd_nmS8ucNBLxWP_JMfFE&forcekml=1,organiser KML,
+Verticale du Grand Serre,45.00734,5.80351,45.00526,5.82623,1000,1.8,https://vgs.run/fr/race/,ok,,race page,
+KV de Manigod,45.853161,6.416747,45.864943,6.443272,1000,2.9,https://manigodtrail.com/kilometre-vertical/,ok,osm:20336332,OSM route,
+KV de Crève-Tête,45.461221,6.441835,45.450707,6.467668,971,2.7,https://rando.vanoise.com/trek/70684-K.-V.-de-Creve-Tete,ok,osm:14352178,OSM route,
+MelaVertical,46.203747,10.132797,46.217601,10.119881,1000,3.4,https://www.melavertical.it/info.html,ok,https://www.melavertical.it/percorso/melavertical.gpx,organiser GPX,
+Trentapassi Vertical Race,45.74988,10.08652,45.77088,10.08562,1050,3.4,https://www.trentapassiskyrace.it/percorso-vertical/,ok,https://www.trentapassiskyrace.it/data/VerticalRace2016.gpx,organiser GPX,track from 2016 (over 5 years old); no newer one on the race page
+Grèste de la Mughéra Vertical Kilometer,45.814318,10.793627,45.828285,10.791907,1080,3.7,https://www.limonextreme.com/vertical-kilometer,ok,https://www.limonextreme.com/map/vertical.gpx,organiser GPX,track recorded in 2016 (over 5 years old)
+Olympus Vertical,40.08677,22.40738,40.08943,22.38567,1024,4.3,https://www.olympus-marathon.com/en/races/olympus-vertical,ok,https://www.olympus-marathon.com/gpx/olympus-vertical.gpx,organiser GPX,
+Lone Peak Vertical Kilometer,45.28349,-111.40129,45.27798,-111.45007,1097,4.5,https://runtherut.com/lone-peak-vertical-kilometer/,ok,https://runtherut.com/wp-content/uploads/2026/08/Lone-Peak-Vertical-Kilometer.gpx,organiser GPX,
+Santana Vertical Kilometer,32.792637,-16.91845,32.76145,-16.933453,1003,4.8,https://madeiraskyrunning.com/prova/santana-vertical-kilometer/,ok,https://www.google.com/maps/d/kml?mid=1iLbWZ5VZ1UC6yE5DSMglWBDMuzQnPAYw&forcekml=1,organiser KML,
+Mt. Awa Vertical Kilometer,,,,,1100,5.5,https://vkworldcircuit.com/awa-japan-2019/,unverified,,archive site,no race page found
+Transvulcania Vertical Kilometer,28.651276,-17.946413,28.693008,-17.924117,1164,7.3,https://transvulcania.com/modalidades/transvulcania-kilometro-vertical/,ok,https://transvulcania.com/wp-content/uploads/gpx/sin-categorizar/KM_vertical_TRV24.gpx,organiser GPX,
+Sea to Summit Blåmann Vertical,,,,,1044,2.7,https://vkworldcircuit.com/blamann-vertical-2019/,unverified,,archive site,no race page found
+Zegama-Aizkorri Vertical Kilometer,,,,,1015,,https://www.zegama-aizkorri.com/en/vertical-kilometer,unverified,,race page,"no coordinates; track only as a Wikiloc embed, not downloaded"
+Kilomètre Vertical Face de Bellevarde,,,,,970,3.0,https://vkworldcircuit.com/face-de-bellevarde-2018/,unverified,,archive site,no race page found
+DoloMyths Run Vertical Kilometer,,,,,1000,2.6,https://vkworldcircuit.com/dolomyths-run-vertical-kilometer-2018/,unverified,,archive site,no race page found
+KM Vertical Fuente Dé,,,,,972,2.6,https://carreraverticalpicosdeeuropa.com/trazado-de-la-carrera/,unverified,,race page,"no coordinates; track only as a Wikiloc link, not downloaded"
+Santa Caterina Vertical Kilometer,,,,,1000,2.9,https://vkworldcircuit.com/santa-caterina-vertical-kilometer-2017/,unverified,,archive site,no race page found
+Vertical Cabanera,,,,,1463,5.2,https://vkworldcircuit.com/vertical-cabanera-2017/,unverified,,archive site,no race page found
+Salomon Mamores VK,,,,,1000,5.0,https://vkworldcircuit.com/salomon-mamores-vk-2017/,unverified,,archive site,no race page found
+Kilomètre Vertical de Fully,46.143009,7.117549,46.159229,7.105447,1000,1.9,https://kmvertical.ch/,ok,osm:12760100,OSM route,
+Pico Mountain VK,,,,,1000,3.5,https://vkworldcircuit.com/pico-mountain-vk-2017/,unverified,,archive site,no race page found
+KV Chiavenna-Lagùnc,,,,,1000,3.2,https://www.kilometroverticalelagunc.it/kv-lagunc/,unverified,,race page,start and finish by name only; no track or OSM route found
+Kilomètre Vertical de Nantaux-Montriond,,,,,,,https://www.ledauphine.com/sport/2025/09/14/la-haut-savoyarde-axelle-gachet-mollaret-pulverise-le-record-du-monde-du-kilometre-vertical-a-nantaux-montriond,unverified,,news article,no race page found
+Vertical KM Extreme Prali,,,,,,1.7,https://it.wikipedia.org/wiki/Chilometro_verticale,unverified,,Wikipedia,no race page found
+Pizzo Stella Skyrunning Vertical,,,,,1000,5.0,https://www.pizzostellaskyrunning.it/vertical/,unverified,,race page,start and finish by name only; its Google map cannot be exported (404)
+Adamello Vertical Kilometer,46.24864,10.447979,46.270048,10.443326,1000,3.7,https://www.adamelloultratrail.it/adamello-series/adamello-vertical-kilometer/,ok,osm:17975186,OSM route,
+Vertical Zucco,,,,,900,2.2,https://www.verticalzucco.it/percorso/,unverified,,race page,course published as an image only
+Vertical del Lago di Como,45.873311,9.127556,45.892418,9.118324,1185,5.3,https://www.lagodicomovertical.it/percorso-gara-vlc-como/,ok,https://www.lagodicomovertical.it/wp-content/uploads/2024/05/2024-05-01_1548422773_Percorso-VLC-2024.gpx,organiser GPX,
+Valle Stura Skyrace 4K Vertical,44.379441,6.969352,44.389421,6.995692,1000,4.0,https://www.vallesturaskyrace.com/percorsi-gpx/,ok,https://www.vallesturaskyrace.com/wp-content/uploads/2026/04/VK4.gpx,organiser GPX,
+Vertical Rifugio Gastaldi,45.306282,7.16499,45.299349,7.147436,970,3.2,https://www.lagm260k.it/vertical-gastaldi,ok,https://www.lagm260k.it/docs/Mussa-RoccaTuro.gpx,organiser GPX,
+VK70 Vertical Valmadrera,,,,,1010,3.3,https://www.osavalmadrera.it/vk70ampdeg.htm,unverified,,race page,start and finish by name only; no track or OSM route found
+Morissolo Vertical,46.021772,8.679198,46.021643,8.645558,1070,3.9,https://www.morissolovertikal.com/percorso,ok,https://6d923b67-482b-4e8e-bd82-bed4d78c4d03.filesusr.com/ugd/59e484_860d3eec627e4d9182000287f00b1d15.gpx,organiser GPX,track recorded in 2019 (over 5 years old)
