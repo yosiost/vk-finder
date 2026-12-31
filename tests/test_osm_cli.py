@@ -67,4 +67,4 @@ def test_bbox_is_checked():
 
 def test_cli_has_a_build_command():
     build = get_command(app).commands["build"]
-    assert {p.name for p in build.params} == {"bbox", "region"}
+    assert {p.name for p in build.params} == {"bbox", "region", "name"}

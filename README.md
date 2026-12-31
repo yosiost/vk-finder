@@ -21,6 +21,19 @@ It writes `out/vks.geojson` (one line per VK, with its numbers and score) and `o
 Open the page in a browser and click a line; it loads Leaflet from cdnjs. Score weights and dedupe
 limits are in `config/rules.yaml`.
 
+## Recall against known races
+
+```sh
+uv run vk build --name manigod --bbox 6.391,45.835,6.469,45.883   # one area, kept in out/areas/
+uv run vk evaluate                                                # recall over all built areas
+uv run python -m benchmarks.osm_routes                            # VK route relations in data/
+```
+
+`benchmarks/races.csv` lists the races; a row without a confirmed start and finish is
+`unverified` and not counted. A race is found when a VK finishes within 300 m of its finish and
+covers at least half of its course line (within 50 m) or, with no course line, starts within 1 km of
+its start.
+
 ## Development
 
 Needs [uv](https://docs.astral.sh/uv/).
