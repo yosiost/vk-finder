@@ -1,9 +1,10 @@
 """Recall of the found VKs against the official races in races.csv (`vk evaluate`)."""
 
 import heapq
+import http.client
 import json
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from shapely.geometry import MultiLineString
@@ -13,14 +14,16 @@ from benchmarks.courses import Race, load_course
 from pipeline.config import DATA_DIR, OUT_DIR
 from pipeline.dedupe import _line
 from pipeline.dem import DEM, climb_of, densify, haversine
-from pipeline.graph import Graph, build_graph, is_trail
+from pipeline.graph import Graph, build_graph, is_trail, snap
 from pipeline.osm_extract import read_osm
-from pipeline.search import find_candidates, finishes
+from pipeline.search import find_candidates, find_vks, finishes
 
 FINISH_M = 300.0
 START_M = 1000.0  # only for races with no course line
 COURSE_WIDTH_M = 50.0
 MIN_COVERED = 0.5
+# Failed downloads and unreadable files; RuntimeError comes from osmium.
+COURSE_ERRORS = (OSError, http.client.HTTPException, ValueError, RuntimeError)
 
 
 @dataclass
@@ -84,6 +87,21 @@ def _nearest(graph: Graph, point: tuple) -> tuple[float, int]:
     return min((haversine(*point, *v[:2]), n) for n, v in graph.nodes.items())
 
 
+def _with_finish_marked(race: Race, course: list, graph: Graph, dem, rules: dict) -> str:
+    """What happens if the race finish were a marked place in OSM (tried in memory only)."""
+    spot = snap(graph, [race.finish], rules["search"]["finish_snap_m"])
+    if not spot:
+        return "no trail point close enough to the finish to mark it"
+    marked = replace(graph, endpoints=graph.endpoints | spot)
+    if match(race, course, [c.coords for _, c in find_vks(marked, dem, rules)]) is not None:
+        return "marking the finish would be enough"
+    if match(race, course, [c.coords for c in find_candidates(marked, dem, rules)]) is not None:
+        return (
+            "marking the finish is not enough: dedupe (max_overlap) then drops the matching climb"
+        )
+    return "marking the finish is not enough: the search still finds no matching climb"
+
+
 def explain(
     race: Race, course: list, graph: Graph, data, dem, rules: dict, candidates: list
 ) -> str:
@@ -142,7 +160,10 @@ def explain(
         failed.append(f"max_access_km: start is {access / 1000:.2f} km from a road")
     if not any(haversine(*race.finish, *graph.nodes[n][:2]) <= FINISH_M
                for n in finishes(graph, rules)):  # fmt: skip
-        failed.append("finish: no summit, peak, hut, saddle or station within 300 m")
+        reason = "finish: no summit, peak, hut, saddle or station within 300 m"
+        if not failed:
+            reason += f"; {_with_finish_marked(race, course, graph, dem, rules)}"
+        failed.append(reason)
     if failed:
         return "; ".join(failed)
     return "passes every rule on the course itself; the search kept a different path"
@@ -173,7 +194,11 @@ def evaluate(races: list, areas: list, course_of, why) -> list[Result]:
         if area is None:
             results.append(Result(race, "not evaluated", "no built area"))
             continue
-        course = course_of(race, area)
+        try:
+            course = course_of(race, area)
+        except COURSE_ERRORS as e:
+            results.append(Result(race, "not evaluated", f"course: {e}", area["name"]))
+            continue
         label = "" if course else "no course line"
         i = match(race, course, area["paths"])
         if i is None:

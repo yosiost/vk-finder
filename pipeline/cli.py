@@ -88,11 +88,11 @@ def build(
 @app.command()
 def evaluate():
     """Recall against benchmarks/races.csv over every area built with `vk build --name`."""
-    areas = load_areas()
+    areas = load_areas(OUT_DIR)
     if not areas:
         typer.echo("No built areas. Run `vk build --name <area> --bbox ...` first.", err=True)
         raise typer.Exit(1)
-    typer.echo(recall_report(run(load_races(), areas, load_rules())))
+    typer.echo(recall_report(run(load_races(), areas, load_rules(), DATA_DIR)))
 
 
 def report(vks: list):

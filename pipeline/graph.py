@@ -174,12 +174,12 @@ def build_graph(data: OsmData, dem, rules: dict, bbox=None) -> Graph:
                 segment = [node]
 
     graph.access = road_nodes & graph.nodes.keys()
-    graph.access |= _snap(graph, data.parking, PARKING_SNAP_M)
-    graph.endpoints = _snap(graph, data.endpoints, rules["search"]["finish_snap_m"])
+    graph.access |= snap(graph, data.parking, PARKING_SNAP_M)
+    graph.endpoints = snap(graph, data.endpoints, rules["search"]["finish_snap_m"])
     return graph
 
 
-def _snap(graph: Graph, points: list, max_m: float) -> set:
+def snap(graph: Graph, points: list, max_m: float) -> set:
     """The nearest node of each (lat, lon) point that has one within max_m."""
     found = set()
     if not graph.nodes or not points:
