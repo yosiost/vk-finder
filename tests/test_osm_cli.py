@@ -2,7 +2,7 @@ import shutil
 
 import pytest
 import typer
-from typer.testing import CliRunner
+from typer.main import get_command
 
 from pipeline.cli import app, parse_bbox
 from pipeline.osm_extract import cut_bbox, pbf_url, read_osm
@@ -60,6 +60,5 @@ def test_bbox_is_checked():
 
 
 def test_cli_has_a_build_command():
-    result = CliRunner().invoke(app, ["build", "--help"])
-    assert result.exit_code == 0
-    assert "--bbox" in result.output
+    build = get_command(app).commands["build"]
+    assert {p.name for p in build.params} == {"bbox", "region"}
