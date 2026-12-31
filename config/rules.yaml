@@ -1,0 +1,21 @@
+# VK definition (PLAN.md section 1). Tune against benchmarks.
+vk:
+  min_gain_m: 1000
+  max_length_km: 5.0
+  max_descent_m: 50
+  max_top_elevation_m: 3800
+  highways: [path, footway, track, steps, bridleway]
+  # OSM sac_scale values that exclude a segment (demanding_alpine_hiking and harder).
+  excluded_sac_scales:
+    - demanding_alpine_hiking
+    - difficult_alpine_hiking
+  # Segments tagged as via ferrata or climbing are excluded.
+  exclude_via_ferrata: true
+  exclude_climbing: true
+  # Network distance from the start to a road or parking.
+  max_access_km: 1.5
+
+# Disk guards for every download and build step. 1 GB = 10^9 bytes.
+disk:
+  min_free_gb: 20   # refuse to start below this much free space
+  max_data_gb: 10   # refuse if data/ would grow past this

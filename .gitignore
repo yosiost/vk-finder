@@ -4,3 +4,8 @@ out/
 *.pbf
 *.tif
 benchmarks/strava_*
+
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
