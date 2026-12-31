@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/*TITLE*/</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/*LEAFLET_CSS*/
+</style>
+<style>
+/* One visual world: a light field map. The map is the page; a side panel holds routes, legend and the profile. */
+:root{
+  --paper:#f4f1e8; --panel:#fbfaf6; --ink:#1f2328; --muted:#5f625d; --line:#ddd8cb; --contour:#a07a4a;
+  --body:"Assistant","Arial Hebrew",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{margin:0; height:100%; background:var(--paper); color:var(--ink); font-family:var(--body)}
+.app{display:grid; grid-template-columns:minmax(0,1fr) 370px; grid-template-rows:minmax(0,1fr) 210px; height:100%}
+#map{grid-column:1; grid-row:1; background:var(--paper)}
+aside{grid-column:2; grid-row:1 / span 2; background:var(--panel); border-inline-start:1px solid var(--line); overflow-y:auto; padding:18px 18px 24px}
+.prof{grid-column:1; grid-row:2; background:var(--panel); border-top:1px solid var(--line); position:relative; padding:10px 14px 6px}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr; grid-template-rows:62vh 200px auto; height:auto}
+  #map{grid-row:1} .prof{grid-row:2} aside{grid-column:1; grid-row:3; border-inline-start:0; border-top:1px solid var(--line)}
+}
+h1{font-size:22px; line-height:1.2; margin:0 0 4px; font-weight:800}
+.sub{color:var(--muted); font-size:14.5px; margin:0 0 14px}
+.group{font-size:13.5px; font-weight:700; color:var(--muted); margin:14px 0 6px}
+.cards{display:flex; flex-direction:column; gap:8px}
+.card{display:grid; grid-template-columns:34px 1fr; gap:3px 12px; align-items:center; text-align:right; font:inherit; color:inherit; background:#fff; border:1.5px solid var(--line); border-radius:10px; padding:9px 12px; cursor:pointer}
+.card:hover{border-color:#b9b2a2}
+.card:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
+.card.on{border-color:var(--c); box-shadow:0 0 0 3px color-mix(in srgb, var(--c) 18%, transparent)}
+.card .tag{grid-row:1 / span 2; width:34px; height:34px; border-radius:50%; background:var(--c); color:#fff; font-weight:800; font-size:16px; display:grid; place-items:center}
+.card b{font-size:15.5px}
+.card .nums{font-family:var(--mono); font-size:12.5px; color:var(--muted); direction:ltr; text-align:right; white-space:nowrap}
+.card .shape{font-size:13px; color:var(--muted)}
+.row{display:flex; gap:8px; margin:12px 0 0; flex-wrap:wrap}
+button.small{font:inherit; font-size:14px; background:#fff; border:1px solid var(--line); border-radius:8px; padding:5px 10px; cursor:pointer; color:var(--ink)}
+button.small:hover{border-color:#b9b2a2}
+button.small[aria-pressed="true"]{background:var(--ink); color:#fff; border-color:var(--ink)}
+h2{font-size:15px; margin:20px 0 8px; color:var(--muted); font-weight:700}
+.legend{display:grid; grid-template-columns:44px 1fr; gap:7px 10px; font-size:14px; align-items:center}
+.legend svg{display:block}
+.note{font-size:13.5px; color:var(--muted); line-height:1.5; margin-top:16px}
+.prof svg{width:100%; height:100%; display:block}
+.prof text{font-family:var(--body); font-size:11px; fill:var(--muted)}
+.ptip{position:absolute; top:8px; pointer-events:none; background:var(--ink); color:#fff; font-size:12.5px; border-radius:6px; padding:4px 8px; white-space:nowrap; opacity:0; font-family:var(--mono); direction:ltr}
+.leaflet-container{font-family:var(--body); background:var(--paper)}
+.leaflet-tooltip{font-family:var(--body); font-size:13px; direction:rtl}
+.plabel{font-family:var(--body); color:#2b2b2b; font-size:12px; white-space:nowrap; text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff; transform:translate(-50%,-50%); pointer-events:none}
+.plabel.village{font-size:14px; font-weight:800}
+.plabel.peak::before{content:"▲ "; font-size:9px; color:#6b4f2a}
+.plabel.spring::before{content:"● "; font-size:9px; color:#1971c2}
+.plabel.ruins::before{content:"◆ "; font-size:9px; color:#7a5c3e}
+.plabel.view::before{content:"✱ "; font-size:10px; color:#2f6f3a}
+.kmm{width:20px; height:20px; border-radius:50%; background:#fff; border:2px solid var(--c); color:var(--ink); font:700 10px/16px var(--mono); text-align:center; transform:translate(-50%,-50%)}
+.startm{width:16px; height:16px; border-radius:50%; background:#111; border:3px solid #fff; box-shadow:0 0 0 1px #111; transform:translate(-50%,-50%)}
+.closedm{font:700 12px var(--body); color:#c92a2a; background:#fff; border:1.5px solid #c92a2a; border-radius:6px; padding:1px 6px; white-space:nowrap; transform:translate(-50%,-140%)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="map" aria-label="מפת המסלולים"></div>
+  <div class="prof" id="prof" aria-label="פרופיל גובה"><div class="ptip" id="ptip"></div></div>
+  <aside>
+    <h1 id="title"></h1>
+    <p class="sub" id="sub"></p>
+    <div id="cards"></div>
+    <div class="row">
+      <button class="small" id="showAll" aria-pressed="false">להציג את כל המסלולים מאותה נקודה</button>
+      <button class="small" id="fit">להתמקד במסלול</button>
+    </div>
+    <h2>מקרא</h2>
+    <div class="legend" id="legend"></div>
+    <p class="note">המפה מצוירת מנתוני OpenStreetMap ומודל הגובה Copernicus, בלי שכבת רקע מהאינטרנט. קווי גובה כל 25 מ׳, מודגשים כל 100 מ׳. רחפו מעל שביל כדי לראות את שמו ואת צבע הסימון שלו. מספרים בעיגולים: קילומטרים מההתחלה. יישובים ופסגות מופיעים מזום בינוני, מעיינות וחורבות בזום קרוב.</p>
+  </aside>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const DATA = /*DATA*/null;
+const PALETTE = ['#f0189c','#7048e8','#f59f00','#0b7285','#8d5524','#495057'];
+const COL = {}; DATA.routes.forEach((r,i)=>COL[r.id]=PALETTE[i % PALETTE.length]);
+const SHAPE = {'loop':'מעגלי','lollipop':'מעגלי עם קטע משותף','out-and-back':'הלוך־חזור'};
+const MARK = {red:'#e03131', blue:'#1c7ed6', green:'#2f9e44', black:'#212529', orange:'#f08c00', purple:'#9c36b5'};
+const MARK_HE = {red:'אדום', blue:'כחול', green:'ירוק', black:'שחור', orange:'כתום', purple:'סגול'};
+const CLS_HE = {major:'כביש ראשי', minor:'כביש / רחוב', track:'דרך עפר', path:'שביל'};
+function getVar(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+const fmt=(n,d=0)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+document.getElementById('title').textContent = DATA.title;
+document.getElementById('sub').textContent = DATA.sub;
+
+const map = L.map('map', {preferCanvas:true, zoomSnap:0.25, maxZoom:18, minZoom:11});
+map.attributionControl.setPrefix(false);
+map.attributionControl.addAttribution('© OpenStreetMap contributors · Copernicus GLO-30');
+const rend = L.canvas({padding:0.4, tolerance:4});
+map.fitBounds(DATA.view);
+map.setMaxBounds(L.latLngBounds(DATA.bounds).pad(0.15));
+L.imageOverlay(DATA.hill, DATA.bounds, {opacity:1, interactive:false}).addTo(map);
+
+const contourLayer = L.layerGroup().addTo(map);
+DATA.contours.forEach(([lev, pts])=>{
+  const major = lev % 100 === 0;
+  L.polyline(pts, {renderer:rend, color:getVar('--contour'), weight:major?1.1:0.55, opacity:major?0.75:0.5, interactive:major})
+   .bindTooltip(`${lev} מ׳`, {sticky:true, direction:'top'}).addTo(contourLayer);
+});
+
+const wayLayer = L.layerGroup().addTo(map);
+const order = {path:0, track:1, minor:2, major:3};
+const ways = DATA.ways.slice().sort((a,b)=>order[a[0]]-order[b[0]]);
+ways.forEach(([c, col, name, pts])=>{
+  if(col && (c==='path'||c==='track')) L.polyline(pts,{renderer:rend, color:MARK[col], weight:5, opacity:0.55, interactive:false}).addTo(wayLayer);
+});
+ways.forEach(([c, col, name, pts, closed])=>{
+  let st;
+  if(closed) st={color:'#c92a2a', weight:2.4, opacity:1, dashArray:'2 4'};
+  else if(c==='major') st={color:'#c9a227', weight:4.2, opacity:0.95};
+  else if(c==='minor') st={color:'#9a968c', weight:2.0, opacity:0.9};
+  else if(c==='track') st={color:'#6d5a3a', weight:1.6, opacity:0.95, dashArray:'6 3'};
+  else st={color:'#3b3a36', weight:1.2, opacity:0.95, dashArray:'3 3'};
+  const tip = closed ? 'סגור: לא בשימוש במסלולים' : [name || CLS_HE[c], name ? CLS_HE[c] : '', col ? `סימון ${MARK_HE[col]}` : ''].filter(Boolean).join(' · ');
+  L.polyline(pts, Object.assign({renderer:rend}, st)).bindTooltip(tip, {sticky:true, direction:'top'}).addTo(wayLayer);
+});
+(DATA.closedLabels||[]).forEach(([la,lo,txt])=>L.marker([la,lo],{interactive:false, icon:L.divIcon({className:'', html:`<div class="closedm">${txt}</div>`, iconSize:[0,0]})}).addTo(map));
+
+const KIND = {village:'village', town:'village', city:'village', hamlet:'village', suburb:'village', locality:'',
+              peak:'peak', spring:'spring', cave_entrance:'ruins', viewpoint:'view', picnic_site:'', attraction:'', ruins:'ruins', archaeological_site:'ruins', memorial:'ruins', parking:''};
+const placeMain = L.layerGroup(), placeMinor = L.layerGroup();
+DATA.places.forEach(([la, lo, name, kind, ele])=>{
+  const k = KIND[kind] ?? '';
+  const label = kind==='peak' && ele ? `${name} ${Math.round(+ele)}` : name;
+  const big = k==='village' || kind==='peak';
+  L.marker([la, lo], {interactive:false, icon:L.divIcon({className:'', html:`<div class="plabel ${k}">${label}</div>`, iconSize:[0,0]})}).addTo(big ? placeMain : placeMinor);
+});
+function placeVis(){ const z=map.getZoom();
+  [[placeMain, 12.5], [placeMinor, 14.5]].forEach(([g, zmin])=>{ if(z<zmin) map.removeLayer(g); else if(!map.hasLayer(g)) g.addTo(map); }); }
+map.on('zoomend', placeVis); placeVis();
+
+const routeLayers = {}; let current = DATA.routes[0].id, showAll = false;
+DATA.routes.forEach(r=>{
+  const ll = r.pts.map(p=>[p[0],p[1]]);
+  const halo = L.polyline(ll, {renderer:rend, color:'#fff', weight:8, opacity:0.95, interactive:false});
+  const line = L.polyline(ll, {renderer:rend, color:COL[r.id], weight:4.2, opacity:1});
+  line.on('mousemove', e=>{ if(r.id===current) showAt(r, nearestIdx(r, e.latlng)); });
+  line.on('mouseout', hideAt);
+  const km = L.layerGroup(); let next = 1;
+  r.pts.forEach(p=>{ if(p[3] >= next){ L.marker([p[0],p[1]], {interactive:false, icon:L.divIcon({className:'', html:`<div class="kmm" style="--c:${COL[r.id]}">${next}</div>`, iconSize:[0,0]})}).addTo(km); next++; } });
+  routeLayers[r.id] = {halo, line, km, r};
+});
+DATA.starts.forEach(s=>L.marker([s[0], s[1]], {icon:L.divIcon({className:'', html:'<div class="startm"></div>', iconSize:[0,0]}), zIndexOffset:1000})
+  .bindTooltip(s[2], {direction:'top', offset:[0,-8], permanent:true}).addTo(map));
+const cursor = L.circleMarker([0,0], {radius:7, color:'#fff', weight:3, fillColor:'#111', fillOpacity:1, interactive:false});
+
+function draw(){
+  Object.values(routeLayers).forEach(o=>{ [o.halo,o.line,o.km].forEach(l=>map.removeLayer(l)); });
+  const grp = routeLayers[current].r.group;
+  const ids = showAll ? Object.keys(routeLayers).filter(i=>i!==current && routeLayers[i].r.group===grp).concat([current]) : [current];
+  ids.forEach(id=>{ const o=routeLayers[id]; const sel = id===current;
+    o.line.setStyle({weight: sel?4.6:3, opacity: sel?1:0.7}); o.halo.setStyle({weight: sel?9:6});
+    o.halo.addTo(map); o.line.addTo(map); if(sel) o.km.addTo(map); });
+  document.querySelectorAll('.card').forEach(c=>{ c.classList.toggle('on', c.dataset.id===current); c.setAttribute('aria-pressed', c.dataset.id===current); });
+  drawProfile();
+}
+const groups = [...new Set(DATA.routes.map(r=>r.group))];
+document.getElementById('cards').innerHTML = groups.map(g=>`<div class="group">${g}</div><div class="cards">` + DATA.routes.filter(r=>r.group===g).map(r=>`
+  <button class="card" data-id="${r.id}" style="--c:${COL[r.id]}" aria-pressed="false">
+    <span class="tag">${r.tag}</span>
+    <span><b>${SHAPE[r.shape]||r.shape}</b> <span class="shape">· ${r.trail}% שבילים</span></span>
+    <span class="nums">${r.km} km · +${fmt(r.climb)} m · ${r.minEle}–${r.maxEle} m</span>
+  </button>`).join('') + `</div>`).join('');
+document.querySelectorAll('.card').forEach(c=>c.addEventListener('click', ()=>{ current=c.dataset.id; draw(); fitCurrent(); }));
+document.getElementById('showAll').addEventListener('click', e=>{ showAll=!showAll; e.currentTarget.setAttribute('aria-pressed', showAll); draw(); });
+document.getElementById('fit').addEventListener('click', fitCurrent);
+function fitCurrent(){ map.fitBounds(routeLayers[current].line.getBounds(), {padding:[30,30]}); }
+
+(function(){
+  const sw = (svg)=>`<svg width="44" height="14" viewBox="0 0 44 14">${svg}</svg>`;
+  const items = [
+    [sw(`<line x1="2" y1="7" x2="42" y2="7" stroke="#fff" stroke-width="8"/><line x1="2" y1="7" x2="42" y2="7" stroke="${PALETTE[0]}" stroke-width="4.2"/>`), 'המסלול הנבחר'],
+    [sw(`<line x1="2" y1="7" x2="42" y2="7" stroke="#3b3a36" stroke-width="1.3" stroke-dasharray="3 3"/>`), 'שביל'],
+    [sw(`<line x1="2" y1="7" x2="42" y2="7" stroke="#6d5a3a" stroke-width="1.7" stroke-dasharray="6 3"/>`), 'דרך עפר'],
+    [sw(`<line x1="2" y1="7" x2="42" y2="7" stroke="#9a968c" stroke-width="2"/>`), 'כביש / רחוב'],
+    [sw(`<line x1="2" y1="7" x2="42" y2="7" stroke="#c9a227" stroke-width="4"/>`), 'כביש ראשי'],
+    [sw(['red','blue','green','black'].map((c,i)=>`<line x1="${2+i*10}" y1="7" x2="${11+i*10}" y2="7" stroke="${MARK[c]}" stroke-width="5" opacity=".55"/>`).join('')), 'שביל מסומן (אדום, כחול, ירוק, שחור)'],
+    [sw(`<line x1="2" y1="7" x2="42" y2="7" stroke="#c92a2a" stroke-width="2.4" stroke-dasharray="2 4"/>`), 'שביל סגור, הוצא מהחיפוש'],
+    [sw(`<path d="M2 10 Q 14 2 22 7 T 42 5" fill="none" stroke="${getVar('--contour')}" stroke-width="1"/>`), 'קו גובה'],
+  ];
+  document.getElementById('legend').innerHTML = items.map(([s,t])=>`${s}<span>${t}</span>`).join('');
+})();
+
+const prof = document.getElementById('prof'), ptip = document.getElementById('ptip');
+let P = null;
+function drawProfile(){
+  const r = routeLayers[current].r; const box = prof.getBoundingClientRect();
+  const W = Math.max(300, box.width - 28), H = Math.max(120, box.height - 16);
+  const pl=40, pr=8, pt=10, pb=22;
+  const xs = r.pts.map(p=>p[3]);
+  const x1 = xs[xs.length-1], allE = DATA.routes.flatMap(q=>q.pts.map(p=>p[2]));
+  const y0 = Math.floor((Math.min(...allE)-10)/50)*50, y1 = Math.ceil((Math.max(...allE)+10)/50)*50;
+  const X = v=> pl + (W-pl-pr)*v/x1, Y = v=> pt + (H-pt-pb)*(1-(v-y0)/(y1-y0));
+  let s = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="direction:ltr">`;
+  for(let g=y0; g<=y1; g+=100){ s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(g)}" y2="${Y(g)}" stroke="${getVar('--line')}"/><text x="${pl-5}" y="${Y(g)+4}" text-anchor="end">${g}</text>`; }
+  for(let k=0; k<=x1; k+= x1>15?2:1){ s+=`<text x="${X(k)}" y="${H-5}" text-anchor="middle">${k}</text>`; }
+  const d = r.pts.map((p,i)=>`${i?'L':'M'}${X(p[3]).toFixed(1)},${Y(p[2]).toFixed(1)}`).join('');
+  s += `<path d="${d} L${X(x1)},${Y(y0)} L${X(0)},${Y(y0)} Z" fill="${COL[r.id]}" fill-opacity=".12"/>`;
+  s += `<path d="${d}" fill="none" stroke="${COL[r.id]}" stroke-width="2"/>`;
+  s += `<line id="pcur" x1="0" x2="0" y1="${pt}" y2="${H-pb}" stroke="#111" stroke-width="1" opacity="0"/>`;
+  s += `<text x="${W-pr}" y="${pt+2}" text-anchor="end" style="font-weight:700;fill:#1f2328">${r.group} · ${r.tag} · גובה (מ׳) לפי ק"מ</text></svg>`;
+  prof.querySelectorAll('svg').forEach(n=>n.remove()); prof.insertAdjacentHTML('beforeend', s);
+  P = {r, X, W, pl, pr, x1, svg: prof.querySelector('svg')};
+  P.svg.addEventListener('mousemove', e=>{ const b=P.svg.getBoundingClientRect(); const km=((e.clientX-b.left)*(P.W/b.width) - P.pl)/(P.W-P.pl-P.pr)*P.x1;
+    let i=0, bd=1e9; P.r.pts.forEach((p,j)=>{ const dd=Math.abs(p[3]-km); if(dd<bd){bd=dd;i=j;} }); showAt(P.r, i); });
+  P.svg.addEventListener('mouseleave', hideAt);
+}
+function nearestIdx(r, ll){ let i=0, bd=1e18; r.pts.forEach((p,j)=>{ const d=(p[0]-ll.lat)**2+((p[1]-ll.lng)*0.85)**2; if(d<bd){bd=d;i=j;} }); return i; }
+function showAt(r, i){
+  if(r.id!==current) return;
+  const p = r.pts[i]; cursor.setLatLng([p[0],p[1]]).addTo(map);
+  const ln = P.svg.querySelector('#pcur'); const x = P.X(p[3]); ln.setAttribute('x1',x); ln.setAttribute('x2',x); ln.setAttribute('opacity',1);
+  const b = P.svg.getBoundingClientRect(); ptip.textContent = `${p[3].toFixed(1)} km · ${Math.round(p[2])} m`;
+  ptip.style.left = (14 + x*(b.width/P.W) + 8) + 'px'; ptip.style.opacity = 1;
+}
+function hideAt(){ map.removeLayer(cursor); ptip.style.opacity=0; const ln=P&&P.svg.querySelector('#pcur'); if(ln) ln.setAttribute('opacity',0); }
+window.addEventListener('resize', ()=>{ drawProfile(); });
+draw();
+</script>
+</body>
+</html>

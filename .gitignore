@@ -1,0 +1,6 @@
+data/
+out/
+.env
+*.pbf
+*.tif
+benchmarks/strava_*
