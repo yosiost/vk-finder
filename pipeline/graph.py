@@ -43,6 +43,7 @@ class Graph:
     nodes: dict = field(default_factory=dict)  # id -> (lat, lon, ele)
     adj: dict = field(default_factory=dict)  # id -> [Edge leaving it]
     access: set = field(default_factory=set)  # ids on a road or next to parking
+    endpoints: set = field(default_factory=set)  # ids at a peak, hut, saddle or station
 
     def distances(self, sources, cutoff: float = math.inf) -> dict:
         """Network distance in metres from the nearest source, up to cutoff."""
@@ -173,21 +174,25 @@ def build_graph(data: OsmData, dem, rules: dict, bbox=None) -> Graph:
                 segment = [node]
 
     graph.access = road_nodes & graph.nodes.keys()
-    _add_parking(graph, data.parking)
+    graph.access |= _snap(graph, data.parking, PARKING_SNAP_M)
+    graph.endpoints = _snap(graph, data.endpoints, rules["search"]["finish_snap_m"])
     return graph
 
 
-def _add_parking(graph: Graph, parking: list):
-    if not graph.nodes or not parking:
-        return
+def _snap(graph: Graph, points: list, max_m: float) -> set:
+    """The nearest node of each (lat, lon) point that has one within max_m."""
+    found = set()
+    if not graph.nodes or not points:
+        return found
     ids = list(graph.nodes)
     lats = np.array([graph.nodes[n][0] for n in ids])
     lons = np.array([graph.nodes[n][1] for n in ids])
-    for lat, lon in parking:
+    for lat, lon in points:
         # Flat-earth distance is enough at this range.
         dy = (lats - lat) * 111_320
         dx = (lons - lon) * 111_320 * math.cos(math.radians(lat))
         d = np.hypot(dx, dy)
         i = int(d.argmin())
-        if d[i] <= PARKING_SNAP_M:
-            graph.access.add(ids[i])
+        if d[i] <= max_m:
+            found.add(ids[i])
+    return found

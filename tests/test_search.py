@@ -72,8 +72,9 @@ def test_1050_m_in_6_km_is_a_candidate_without_official_length():
 
 def test_1000_m_in_6_3_km_is_rejected_for_length():
     profile, ways = [(0, 1000), (6300, 2000)], [trail(1, 0, 6300), road()]
-    assert run(profile, ways) == []
-    assert run(profile, ways, relaxed(max_length_km=6.5))  # only the length rejects it
+    assert not [c for c in run(profile, ways) if c.start == 0]
+    longer = run(profile, ways, relaxed(max_length_km=6.5))
+    assert [c for c in longer if c.start == 0]  # only the length rejects it
 
 
 @pytest.mark.parametrize("metres, official", [(4990, True), (5010, False)])
@@ -181,3 +182,29 @@ def test_bbox_clips_ways():
 )
 def test_is_trail(tags, usable):
     assert is_trail(tags, RULES["vk"]) is usable
+
+
+@pytest.mark.parametrize("top, listed", [(1901, True), (1899, False)])
+def test_gain_from_900_m_is_listed(top, listed):
+    found = run([(0, 1000), (4000, top)], [trail(1, 0, 4000), road()])
+    assert any(c.start == 0 for c in found) is listed
+
+
+@pytest.mark.parametrize("top, official", [(1995, False), (2005, True)])
+def test_official_gain_from_1000_m(top, official):
+    (c,) = [c for c in run([(0, 1000), (4000, top)], [trail(1, 0, 4000), road()]) if c.start == 0]
+    assert c.official_gain is official
+
+
+@pytest.mark.parametrize("east_m, finish", [(None, False), (80, True), (150, False)])
+def test_a_mapped_endpoint_below_a_summit_can_be_a_finish(east_m, finish):
+    """The trail climbs on past 4,000 m, so that spot is no local summit."""
+    profile = [(0, 1000), (4000, 1980), (5000, 2200)]
+    ends = []
+    if east_m:
+        ends.append((at(4000)[0], LON0 + east_m / (M_PER_DEG * np.cos(np.radians(LAT0)))))
+    dem = ProfileDEM(profile)
+    data = OsmData(ways=[trail(1, 0, 5000), road()], endpoints=ends)
+    found = find_candidates(build_graph(data, dem, RULES), dem, RULES)
+    lat = at(4000)[0]
+    assert any(c.coords[-1][0] == pytest.approx(lat) for c in found) is finish

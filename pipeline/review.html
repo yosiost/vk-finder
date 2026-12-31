@@ -50,7 +50,7 @@ map.on('zoomend', showLabels); showLabels();
 
 const feats = DATA.vks.features;
 document.getElementById('title').textContent = `${feats.length} VKs found`;
-const rows = p => [['Score', `${p.score} / 100`], ['Gain', `${p.gain_m} m`],
+const rows = p => [['Score', `${p.score} / 100`], ['Gain', `${p.gain_m} m${p.official_gain ? '' : ' (under official gain)'}`],
   ['Length', `${(p.length_m/1000).toFixed(2)} km${p.official_length ? '' : ' (over official length)'}`],
   ['Descent', `${p.descent_m} m`], ['Elevation', `${p.start_ele_m} to ${p.top_ele_m} m`],
   ['Marked trail', `${p.marked_pct}%`], ['Difficulty tagged', `${p.graded_pct}%`],

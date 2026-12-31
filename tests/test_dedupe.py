@@ -112,3 +112,8 @@ def test_a_long_detour_does_not_drop_the_second_ascent(swing_m):
     graph = build_graph(OsmData(ways=ways), dem, RULES)
     vks = [c for _, c in find_vks(graph, dem, RULES)]
     assert sorted(3 in c.way_ids for c in vks) == [False, True]
+
+
+@pytest.mark.parametrize("gain, expected", [(1000, 83), (999, 73), (950, 69)])
+def test_under_official_gain_scores_lower(gain, expected):
+    assert score(vk([], 3000, gain), RULES) == expected

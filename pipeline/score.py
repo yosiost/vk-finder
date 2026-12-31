@@ -8,8 +8,8 @@ def _clamp(x: float) -> float:
 def score(candidate, rules: dict) -> int:
     vk, cfg = rules["vk"], rules["score"]
     weights = cfg["weights"]
-    # The gentlest climb that can still be a VK scores nothing for steepness.
-    floor = vk["min_gain_m"] / (vk["max_length_km"] * 1000)
+    # The gentlest climb with the official gain scores nothing for steepness.
+    floor = vk["official_gain_m"] / (vk["max_length_km"] * 1000)
     gradient = candidate.gain_m / candidate.length_m
     parts = {
         "steepness": (gradient - floor) / (cfg["full_gradient"] - floor),
@@ -18,4 +18,6 @@ def score(candidate, rules: dict) -> int:
         "access": 1 - candidate.access_m / (vk["max_access_km"] * 1000),
     }
     total = sum(weights[name] * _clamp(value) for name, value in parts.items())
-    return int(total + 0.5)
+    if round(candidate.gain_m) < vk["official_gain_m"]:
+        total -= cfg["under_official_gain_penalty"]
+    return int(max(total, 0.0) + 0.5)

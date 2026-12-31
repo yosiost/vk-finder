@@ -13,6 +13,11 @@ OSM = """<?xml version="1.0" encoding="UTF-8"?>
   <node id="1" version="1" lat="45.0" lon="7.0"/>
   <node id="2" version="1" lat="45.001" lon="7.0"/>
   <node id="3" version="1" lat="45.002" lon="7.0"><tag k="amenity" v="parking"/></node>
+  <node id="4" version="1" lat="45.003" lon="7.0"><tag k="aerialway" v="station"/></node>
+  <node id="5" version="1" lat="45.004" lon="7.0"><tag k="natural" v="peak"/></node>
+  <node id="6" version="1" lat="45.005" lon="7.0"><tag k="natural" v="saddle"/></node>
+  <node id="7" version="1" lat="45.006" lon="7.0"><tag k="tourism" v="alpine_hut"/></node>
+  <node id="8" version="1" lat="45.007" lon="7.0"><tag k="tourism" v="hotel"/></node>
   <way id="10" version="1">
     <nd ref="1"/><nd ref="2"/>
     <tag k="highway" v="path"/><tag k="sac_scale" v="hiking"/><tag k="surface" v="rock"/>
@@ -35,6 +40,7 @@ def test_read_osm_keeps_tags_parking_and_route_marks(tmp_path):
     }  # fmt: skip
     assert way.nodes == [(1, 45.0, 7.0), (2, 45.001, 7.0)]
     assert data.parking == [(45.002, 7.0)]
+    assert [lat for lat, _ in data.endpoints] == [45.003, 45.004, 45.005, 45.006]
 
 
 @pytest.mark.skipif(not shutil.which("osmium"), reason="needs the osmium tool")

@@ -21,6 +21,7 @@ def to_geojson(vks: list) -> dict:
                     "gain_m": round(c.gain_m),
                     "length_m": round(c.length_m),
                     "official_length": c.official_length,
+                    "official_gain": c.official_gain,
                     "descent_m": round(c.descent_m),
                     "top_ele_m": round(c.top_ele),
                     "start_ele_m": round(c.start_ele),

@@ -1,4 +1,4 @@
-"""Summit seeds and constrained downhill search (PLAN.md section 4, steps 3 to 5)."""
+"""Finish seeds and constrained downhill search (PLAN.md section 4, steps 3 to 5)."""
 
 import heapq
 from dataclasses import dataclass
@@ -29,6 +29,7 @@ class Candidate:
     coords: list
     way_ids: list
     official_length: bool
+    official_gain: bool
     marked_share: float = 0.0  # share of the length on marked trail
     graded_share: float = 0.0  # share of the length with a sac_scale tag
     pieces: frozenset = frozenset()  # graph pieces used, as frozenset({a, b})
@@ -74,8 +75,17 @@ def _check(graph, dem, vk, label, access_m, summit) -> Candidate | None:
     return Candidate(
         start, summit, length, gain, descent, start_ele, top, access_m, coords, way_ids,
         official_length=round(length) <= vk["official_max_length_km"] * 1000,
+        official_gain=round(gain) >= vk["official_gain_m"],
         marked_share=marked / length, graded_share=graded / length, pieces=frozenset(pieces),
     )
+
+
+def finishes(graph: Graph, rules: dict) -> list[int]:
+    """Where a VK may end: local summits, and peaks, huts, saddles and lift stations."""
+    max_top = rules["vk"]["max_top_elevation_m"]
+    marked = sorted(n for n in graph.endpoints if graph.nodes[n][2] <= max_top)
+    local = summits(graph, rules["search"]["summit_radius_m"], max_top)
+    return list(dict.fromkeys(local + marked))
 
 
 def search_from(
@@ -131,8 +141,9 @@ def search_from(
 def find_candidates(graph: Graph, dem, rules: dict) -> list[Candidate]:
     vk = rules["vk"]
     access = graph.distances(graph.access, vk["max_access_km"] * 1000)
-    seeds = summits(graph, rules["search"]["summit_radius_m"], vk["max_top_elevation_m"])
-    return [c for seed in seeds for c in search_from(graph, dem, vk, seed, access)]
+    return [
+        c for seed in finishes(graph, rules) for c in search_from(graph, dem, vk, seed, access)
+    ]
 
 
 def find_vks(graph: Graph, dem, rules: dict) -> list[tuple[int, Candidate]]:

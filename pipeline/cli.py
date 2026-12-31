@@ -79,6 +79,7 @@ def report(vks: list):
             f"  {rank:2}. score {points}  {c.length_m / 1000:.2f} km  +{c.gain_m:.0f} m  "
             f"-{c.descent_m:.0f} m  {c.start_ele:.0f} -> {c.top_ele:.0f} m  "
             f"access {c.access_m:.0f} m  official_length: {str(c.official_length).lower()}  "
+            f"official_gain: {str(c.official_gain).lower()}  "
             f"start {lat1:.5f},{lon1:.5f}  top {lat2:.5f},{lon2:.5f}"
         )
 
