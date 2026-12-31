@@ -76,7 +76,9 @@ feats.forEach((f, i) => {
   b.className = 'card';
   b.innerHTML = `<b>VK ${p.rank} · score ${p.score}</b><br>+${p.gain_m} m in ${(p.length_m/1000).toFixed(2)} km`;
   b.addEventListener('click', () => {
-    select(i); map.fitBounds(lines[i].getBounds(), {padding:[40,40]}); lines[i].openPopup();
+    select(i);
+    map.fitBounds(lines[i].getBounds(), {padding:[40,40], animate:!phone()});
+    lines[i].openPopup();
     if(phone()) document.getElementById('map').scrollIntoView({block:'start'});
   });
   cards[i] = document.getElementById('cards').appendChild(b);
