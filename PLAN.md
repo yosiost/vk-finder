@@ -12,7 +12,7 @@ All thresholds live in `config/rules.yaml` so they can be tuned against benchmar
 | Rule | Default | Why |
 |---|---|---|
 | Elevation gain | ≥ 1,000 m | the definition |
-| Horizontal length | ≤ 5.0 km | official VK races are ~2–5 km (avg grade ≥ ~20%) |
+| Horizontal length | ≤ 6.0 km; `official_length` when ≤ 5.0 km | official VK races are ~2–5 km (avg grade ≥ ~20%); a hard 5 km cut rejects e.g. 1,000 m on 5.1 km |
 | Descent budget | ≤ 50 m cumulative | "continuous" climb; tolerates small dips |
 | Top elevation | ≤ 3,800 m | excludes high-altitude terrain that isn't a running VK |
 | Surface | OSM `highway` in {path, footway, track, steps, bridleway} | must exist on the map |
