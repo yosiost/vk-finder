@@ -89,3 +89,26 @@ def test_marked_and_graded_shares_follow_the_tags():
     (c,) = [c for c in find_candidates(graph, dem, RULES) if c.start == 0]
     assert c.marked_share == pytest.approx(0.25, abs=0.01)
     assert c.graded_share == pytest.approx(0.75, abs=0.01)
+
+
+@pytest.mark.parametrize("swing_m", [None, 700, 900])
+def test_a_long_detour_does_not_drop_the_second_ascent(swing_m):
+    """Two lines from one trailhead meet at 3.5 km; a long way on must not hide the second."""
+
+    def way(way_id, *nodes):
+        return Way(way_id, [(n, *pos) for n, pos in nodes], {"highway": "path"})
+
+    junction, summit = (3500, at(3500)), (4000, at(4000))
+    ways = [
+        trail(1, 0, 3500),
+        trail(2, 3500, 4000),
+        # About 4.56 km from the same trailhead to the junction.
+        way(3, (0, at(0)), (22, east(1000, 1160)), (23, east(2500, 1160)), junction),
+        road(),
+    ]
+    if swing_m:
+        ways.append(way(4, junction, (31, east(3600, swing_m)), (32, east(3900, swing_m)), summit))
+    dem = ProfileDEM([(0, 1000), (4000, 2050)])
+    graph = build_graph(OsmData(ways=ways), dem, RULES)
+    vks = [c for _, c in find_vks(graph, dem, RULES)]
+    assert sorted(3 in c.way_ids for c in vks) == [False, True]

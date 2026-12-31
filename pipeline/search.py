@@ -86,22 +86,24 @@ def search_from(
     Pieces in `avoid` count as longer when choosing the path (not against the length limit), so a
     different ascent from the same start can be found.
 
-    A node keeps every path that is shorter or loses less height than the others, so a short path
-    with a big dip does not hide a slightly longer one without it.
+    A path is dropped at a node only if an earlier one there is no longer and loses no more height.
+    So a short path with a big dip does not hide a slightly longer one without it, and with `avoid`
+    a long detour does not hide a shorter path that was popped later.
     """
     max_length = vk["max_length_km"] * 1000
     top = graph.nodes[summit][2]
     order = count()
     # heap: (cost, tie-break, (length, descent, node, parent label, edge from parent))
     heap = [(0.0, next(order), (0.0, 0.0, summit, None, None))]
-    least_descent: dict[int, float] = {}
+    seen: dict[int, list[tuple[float, float]]] = {}  # node -> (length, descent)
     found: dict[int, Candidate] = {}
     while heap:
         cost, _, label = heapq.heappop(heap)
         length, descent, node = label[:3]
-        if descent > least_descent.get(node, float("inf")) - _DESCENT_STEP_M:
+        earlier = seen.setdefault(node, [])
+        if any(far <= length and descent > lost - _DESCENT_STEP_M for far, lost in earlier):
             continue
-        least_descent[node] = descent
+        earlier.append((length, descent))
         if (
             node not in found
             and top - graph.nodes[node][2] >= vk["min_gain_m"]
