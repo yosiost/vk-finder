@@ -7,6 +7,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 RULES_PATH = ROOT / "config" / "rules.yaml"
 DATA_DIR = ROOT / "data"
+OUT_DIR = ROOT / "out"
 
 
 def load_rules(path: Path = RULES_PATH) -> dict:

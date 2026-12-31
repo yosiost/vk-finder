@@ -83,7 +83,7 @@ vk-finder/
 4. **Search:** from each seed, Dijkstra *downhill* with cutoff = max length. Edge allowed only if the cumulative counter-climb stays within the descent budget. Any reached node ≥ 1,000 m below the seed → candidate (start = that node, finish = seed).
 5. **Filters:** technicality tags, access distance, top elevation.
 6. **Dedupe:** group candidates by finish (seeds within 1 km) and path overlap; within a group keep the best-scoring one; keep a second one only if overlap < 30% (genuinely different ascent).
-7. **Score (0–100):** share on marked trails (`colour`/`osmc:symbol`), SAC/visibility tags present and moderate, shortness for the gain (steepness), small descent budget used, access distance. Shown in the app, not only used to filter.
+7. **Score (0–100):** steepness 60 (gain / length, none at 16.7%, full at 40%), share on marked trails 20 (`colour`/`osmc:symbol`), share with `sac_scale` 15, access distance 5. Descent is not scored. Shown in the app, not only used to filter.
 
 Tile overlap margins (5 km) ensure VKs crossing tile edges are found; dedupe runs again after merging tiles.
 

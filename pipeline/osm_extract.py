@@ -35,6 +35,15 @@ class Way:
 class OsmData:
     ways: list = field(default_factory=list)
     parking: list = field(default_factory=list)  # (lat, lon)
+    places: list = field(default_factory=list)  # (lat, lon, name), labels for the review map
+
+
+def _is_label(tags) -> bool:
+    return (
+        tags.get("place") in ("town", "village")
+        or tags.get("natural") in ("peak", "saddle")
+        or tags.get("aerialway") == "station"
+    )
 
 
 def pbf_url(region: str) -> str:
@@ -76,6 +85,8 @@ def read_osm(path: Path) -> OsmData:
         if obj.is_node():
             if obj.tags.get("amenity") == "parking":
                 data.parking.append((obj.location.lat, obj.location.lon))
+            if "name" in obj.tags and _is_label(obj.tags):
+                data.places.append((obj.location.lat, obj.location.lon, obj.tags["name"]))
         elif obj.is_way():
             nodes = [(n.ref, n.lat, n.lon) for n in obj.nodes if n.location.valid()]
             if not nodes:

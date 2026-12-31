@@ -5,12 +5,14 @@ from typing import Annotated
 
 import typer
 
-from pipeline.config import DATA_DIR, load_rules
+from pipeline.config import DATA_DIR, OUT_DIR, load_rules
 from pipeline.dem import DEM, download_tiles
 from pipeline.disk import DiskGuardError, check_disk
+from pipeline.export import to_geojson, write_geojson
 from pipeline.graph import build_graph
 from pipeline.osm_extract import DEFAULT_REGION, cut_bbox, download_region, read_osm
-from pipeline.search import find_candidates
+from pipeline.review import build_review
+from pipeline.search import find_vks
 
 # This is for one small area; larger builds need the tiled pipeline (P3).
 MAX_BBOX_DEG2 = 1.0
@@ -41,7 +43,7 @@ def build(
     region: Annotated[str, typer.Option(help="Geofabrik extract holding the bbox")]
     = DEFAULT_REGION,
 ):
-    """Download data for a small area and list the VK candidates in it."""
+    """Download data for a small area and find the VKs in it."""
     box = parse_bbox(bbox)
     rules = load_rules()
     try:
@@ -50,7 +52,8 @@ def build(
         tiles = download_tiles(box, DATA_DIR, rules)
         check_disk(0, DATA_DIR, rules)
         dem = DEM(tiles, box)
-        graph = build_graph(read_osm(cut), dem, rules, box)
+        data = read_osm(cut)
+        graph = build_graph(data, dem, rules, box)
     except (DiskGuardError, FileNotFoundError, ValueError, subprocess.CalledProcessError) as e:
         typer.echo(str(e), err=True)
         raise typer.Exit(1) from None
@@ -59,21 +62,23 @@ def build(
         raise typer.Exit(1)
     edges = sum(len(v) for v in graph.adj.values()) // 2
     typer.echo(f"Graph: {len(graph.nodes)} nodes, {edges} edges, {len(graph.access)} access points")
-    report(find_candidates(graph, dem, rules))
+    vks = find_vks(graph, dem, rules)
+    collection = to_geojson(vks)
+    write_geojson(collection, OUT_DIR / "vks.geojson")
+    build_review(collection, data, graph, dem, box, OUT_DIR / "review.html")
+    report(vks)
+    typer.echo(f"Wrote {OUT_DIR / 'vks.geojson'} and {OUT_DIR / 'review.html'}")
 
 
-def report(candidates: list):
-    """Print the shortest candidate under each summit. Proper dedupe and scoring are issue #3."""
-    best = {}
-    for c in sorted(candidates, key=lambda c: c.length_m):
-        best.setdefault(c.summit, c)
-    typer.echo(f"{len(candidates)} candidates under {len(best)} summits. Shortest per summit:")
-    for c in best.values():
+def report(vks: list):
+    """Print one line per VK, best score first."""
+    typer.echo(f"{len(vks)} VKs:")
+    for rank, (points, c) in enumerate(vks, 1):
         (lat1, lon1), (lat2, lon2) = c.coords[0], c.coords[-1]
         typer.echo(
-            f"  {c.length_m / 1000:.2f} km  +{c.gain_m:.0f} m  -{c.descent_m:.0f} m  "
-            f"{c.start_ele:.0f} -> {c.top_ele:.0f} m  access {c.access_m:.0f} m  "
-            f"official_length: {str(c.official_length).lower()}  "
+            f"  {rank:2}. score {points}  {c.length_m / 1000:.2f} km  +{c.gain_m:.0f} m  "
+            f"-{c.descent_m:.0f} m  {c.start_ele:.0f} -> {c.top_ele:.0f} m  "
+            f"access {c.access_m:.0f} m  official_length: {str(c.official_length).lower()}  "
             f"start {lat1:.5f},{lon1:.5f}  top {lat2:.5f},{lon2:.5f}"
         )
 

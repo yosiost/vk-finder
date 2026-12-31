@@ -3,7 +3,7 @@
 Find every runnable Vertical Kilometer (VK: at least 1,000 m of climb in at most 6 km; up to 5 km
 is marked as official length) from open data, and show them on a static map. See [PLAN.md](PLAN.md).
 
-Status: prototype. Candidates can be listed for one small area; no dedupe, scoring or map yet.
+Status: prototype. VKs can be found, scored and reviewed on a map for one small area.
 
 ## Build one area
 
@@ -16,6 +16,10 @@ uv run vk build --bbox 6.80,45.89,6.92,45.96   # Chamonix: west,south,east,north
 The first run downloads the Geofabrik extract (`--region`, default `europe/france/rhone-alpes`,
 about 540 MB) and the GLO-30 tiles under the bbox into `data/`. A later run reuses them; delete the
 files in `data/osm/` to get fresh OSM data.
+
+It writes `out/vks.geojson` (one line per VK, with its numbers and score) and `out/review.html`.
+Open the page in a browser and click a line; it loads Leaflet from cdnjs. Score weights and dedupe
+limits are in `config/rules.yaml`.
 
 ## Development
 
