@@ -1,0 +1,113 @@
+"""Summit seeds and constrained downhill search (PLAN.md section 4, steps 3 to 5)."""
+
+import heapq
+from dataclasses import dataclass
+from itertools import count
+
+from pipeline.dem import climb_of, densify
+from pipeline.graph import Graph
+
+# Labels must save at least this much descent to be kept; limits near-identical variants.
+_DESCENT_STEP_M = 1.0
+
+
+@dataclass
+class Candidate:
+    """A climb from start to summit; coords run uphill."""
+
+    start: int
+    summit: int
+    length_m: float
+    gain_m: float
+    descent_m: float
+    start_ele: float
+    top_ele: float  # highest point of the profile
+    access_m: float
+    coords: list
+    way_ids: list
+
+
+def summits(graph: Graph, radius_m: float, max_top_m: float) -> list[int]:
+    """Nodes with nothing higher within radius_m along the trails, and not above max_top_m."""
+    found = []
+    for node, (_, _, ele) in graph.nodes.items():
+        if ele > max_top_m:
+            continue
+        near = graph.distances([node], radius_m)
+        if all((graph.nodes[n][2], n) <= (ele, node) for n in near):
+            found.append(node)
+    return found
+
+
+def _check(graph, dem, vk, label, access_m, summit) -> Candidate | None:
+    """Measure the whole path on one continuous profile and apply the rules to it."""
+    start = label[2]
+    coords, way_ids, length = [graph.nodes[start][:2]], [], 0.0
+    while label[3] is not None:
+        edge = label[4]  # points downhill: parent -> this node
+        coords += edge.coords[::-1][1:]
+        way_ids.append(edge.way_id)
+        length += edge.length
+        label = label[3]
+    dense = densify(coords)
+    ele = dem.sample([p[0] for p in dense], [p[1] for p in dense])
+    gain, descent = climb_of(ele)
+    start_ele, top = graph.nodes[start][2], float(ele.max())
+    if (
+        graph.nodes[summit][2] - start_ele < vk["min_gain_m"]
+        or length > vk["max_length_km"] * 1000
+        or descent > vk["max_descent_m"]
+        or top > vk["max_top_elevation_m"]
+    ):
+        return None
+    return Candidate(
+        start, summit, length, gain, descent, start_ele, top, access_m, coords, way_ids
+    )
+
+
+def search_from(graph: Graph, dem, vk: dict, summit: int, access: dict) -> list[Candidate]:
+    """Walk downhill from a summit; one candidate (the shortest) per start node reached.
+
+    A node keeps every path that is shorter or loses less height than the others, so a short path
+    with a big dip does not hide a slightly longer one without it.
+    """
+    max_length = vk["max_length_km"] * 1000
+    top = graph.nodes[summit][2]
+    order = count()
+    # label: (length, descent, node, parent label, edge from parent)
+    heap = [(0.0, next(order), (0.0, 0.0, summit, None, None))]
+    least_descent: dict[int, float] = {}
+    found: dict[int, Candidate] = {}
+    while heap:
+        _, _, label = heapq.heappop(heap)
+        length, descent, node = label[:3]
+        if descent > least_descent.get(node, float("inf")) - _DESCENT_STEP_M:
+            continue
+        least_descent[node] = descent
+        if (
+            node not in found
+            and top - graph.nodes[node][2] >= vk["min_gain_m"]
+            and node in access
+        ):
+            candidate = _check(graph, dem, vk, label, access[node], summit)
+            if candidate:
+                found[node] = candidate
+        for edge in graph.adj.get(node, ()):
+            new_length = length + edge.length
+            # Climbing on the way down is height lost on the way up.
+            new_descent = descent + edge.up
+            if (
+                new_length <= max_length
+                and new_descent <= vk["max_descent_m"]
+                and graph.nodes[edge.b][2] <= vk["max_top_elevation_m"]
+            ):
+                new = (new_length, new_descent, edge.b, label, edge)
+                heapq.heappush(heap, (new_length, next(order), new))
+    return list(found.values())
+
+
+def find_candidates(graph: Graph, dem, rules: dict) -> list[Candidate]:
+    vk = rules["vk"]
+    access = graph.distances(graph.access, vk["max_access_km"] * 1000)
+    seeds = summits(graph, rules["search"]["summit_radius_m"], vk["max_top_elevation_m"])
+    return [c for seed in seeds for c in search_from(graph, dem, vk, seed, access)]

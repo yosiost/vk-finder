@@ -20,8 +20,15 @@ dependencies = [
 [dependency-groups]
 dev = ["pytest", "ruff"]
 
-[tool.uv]
-package = false
+[project.scripts]
+vk = "pipeline.cli:app"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["pipeline"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

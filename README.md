@@ -3,7 +3,19 @@
 Find every runnable Vertical Kilometer (VK: at least 1,000 m of climb in at most 5 km) from open
 data, and show them on a static map. See [PLAN.md](PLAN.md).
 
-Status: project setup. No data is downloaded or built yet.
+Status: prototype. Candidates can be listed for one small area; no dedupe, scoring or map yet.
+
+## Build one area
+
+Needs [osmium-tool](https://osmcode.org/osmium-tool/).
+
+```sh
+uv run vk build --bbox 6.80,45.89,6.92,45.96   # Chamonix: west,south,east,north
+```
+
+The first run downloads the Geofabrik extract (`--region`, default `europe/france/rhone-alpes`,
+about 540 MB) and the GLO-30 tiles under the bbox into `data/`. A later run reuses them; delete the
+files in `data/osm/` to get fresh OSM data.
 
 ## Development
 

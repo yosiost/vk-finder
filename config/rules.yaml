@@ -19,3 +19,7 @@ vk:
 disk:
   min_free_gb: 20   # refuse to start below this much free space
   max_data_gb: 10   # refuse if data/ would grow past this
+
+search:
+  # A summit is a trail point with nothing higher within this network distance.
+  summit_radius_m: 300
