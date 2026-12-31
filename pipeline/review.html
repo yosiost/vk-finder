@@ -65,16 +65,20 @@ function select(i){
   lines[i].setStyle({color:'#a61e4d', weight:6}).bringToFront(); cards[i].classList.add('on');
   lines[i].setPopupContent(`<b>VK ${feats[i].properties.rank}</b>${table(feats[i].properties)}`);
 }
+const phone = () => window.matchMedia('(max-width:760px)').matches;
 feats.forEach((f, i) => {
   const ll = f.geometry.coordinates.map(c => [c[1], c[0]]), p = f.properties;
   lines[i] = L.polyline(ll, {renderer:rend, color:'#e64980', weight:3}).bindPopup('').addTo(map);
-  lines[i].on('click', () => { select(i); cards[i].scrollIntoView({block:'nearest'}); });
+  lines[i].on('click', () => { select(i); if(!phone()) cards[i].scrollIntoView({block:'nearest'}); });
   L.circleMarker(ll[0], {renderer:rend, radius:4, color:'#111', weight:1.5, fillColor:'#fff', fillOpacity:1, interactive:false}).addTo(map);
   L.circleMarker(ll[ll.length-1], {renderer:rend, radius:4, color:'#111', fillColor:'#111', fillOpacity:1, interactive:false}).addTo(map);
   const b = document.createElement('button');
   b.className = 'card';
   b.innerHTML = `<b>VK ${p.rank} · score ${p.score}</b><br>+${p.gain_m} m in ${(p.length_m/1000).toFixed(2)} km`;
-  b.addEventListener('click', () => { select(i); map.fitBounds(lines[i].getBounds(), {padding:[40,40]}); lines[i].openPopup(); });
+  b.addEventListener('click', () => {
+    select(i); map.fitBounds(lines[i].getBounds(), {padding:[40,40]}); lines[i].openPopup();
+    if(phone()) document.getElementById('map').scrollIntoView({block:'start'});
+  });
   cards[i] = document.getElementById('cards').appendChild(b);
 });
 </script>
