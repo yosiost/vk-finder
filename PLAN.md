@@ -11,7 +11,7 @@ All thresholds live in `config/rules.yaml` so they can be tuned against benchmar
 
 | Rule | Default | Why |
 |---|---|---|
-| Elevation gain | ≥ 1,000 m | the definition |
+| Elevation gain | ≥ 900 m; `official_gain` when ≥ 1,000 m | the definition is 1,000 m, but real courses measure a bit under on the DEM |
 | Horizontal length | ≤ 6.0 km; `official_length` when ≤ 5.0 km | official VK races are ~2–5 km (avg grade ≥ ~20%); a hard 5 km cut rejects e.g. 1,000 m on 5.1 km |
 | Descent budget | ≤ 50 m cumulative | "continuous" climb; tolerates small dips |
 | Top elevation | ≤ 3,800 m | excludes high-altitude terrain that isn't a running VK |
@@ -79,11 +79,11 @@ vk-finder/
 
 1. **Pre-filter (cheap):** on GLO-90, mark tiles where max−min elevation within any 5 km window ≥ 1,000 m. Everything else is skipped.
 2. **Graph per tile:** OSM trails split at junctions (shared nodes). Each edge stores length, class, tags, and climb in both directions from GLO-30 (sample every 10 m, 50 m smoothing, 2 m hysteresis — validated in the trail-router prototype at ±3–10% vs a barometric watch).
-3. **Seeds:** junctions that are local highs (highest node within ~300 m network distance) and ≤ top-elevation cap.
-4. **Search:** from each seed, Dijkstra *downhill* with cutoff = max length. Edge allowed only if the cumulative counter-climb stays within the descent budget. Any reached node ≥ 1,000 m below the seed → candidate (start = that node, finish = seed).
+3. **Seeds (finishes):** local highs (highest node within ~300 m network distance), plus the trail point within 100 m of a peak, saddle, hut or lift station (`aerialway=station`); all ≤ top-elevation cap.
+4. **Search:** from each seed, Dijkstra *downhill* with cutoff = max length. Edge allowed only if the cumulative counter-climb stays within the descent budget. Any reached node ≥ 900 m below the seed → candidate (start = that node, finish = seed).
 5. **Filters:** technicality tags, access distance, top elevation.
 6. **Dedupe:** group candidates by finish (seeds within 1 km) and path overlap; within a group keep the best-scoring one; keep a second one only if overlap < 30% (genuinely different ascent).
-7. **Score (0–100):** share on marked trails (`colour`/`osmc:symbol`), SAC/visibility tags present and moderate, shortness for the gain (steepness), small descent budget used, access distance. Shown in the app, not only used to filter.
+7. **Score (0–100):** steepness 60 (gain / length, none at 16.7%, full at 40%), minus 10 below 1,000 m of gain, share on marked trails 20 (`colour`/`osmc:symbol`), share with `sac_scale` 15, access distance 5. Descent is not scored. Shown in the app, not only used to filter.
 
 Tile overlap margins (5 km) ensure VKs crossing tile edges are found; dedupe runs again after merging tiles.
 

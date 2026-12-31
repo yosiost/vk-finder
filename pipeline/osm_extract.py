@@ -1,4 +1,4 @@
-"""Trails, roads and parking for a bbox, cut from a Geofabrik regional PBF with osmium."""
+"""Trails, roads, parking and finish points for a bbox, cut from a regional PBF with osmium."""
 
 import re
 import subprocess
@@ -35,6 +35,30 @@ class Way:
 class OsmData:
     ways: list = field(default_factory=list)
     parking: list = field(default_factory=list)  # (lat, lon)
+    places: list = field(default_factory=list)  # (lat, lon, name), labels for the review map
+    endpoints: list = field(default_factory=list)  # (lat, lon) where a climb can clearly end
+
+
+def _is_label(tags) -> bool:
+    return (
+        tags.get("place") in ("town", "village")
+        or tags.get("natural") in ("peak", "saddle")
+        or tags.get("aerialway") == "station"
+    )
+
+
+def _is_endpoint(tags) -> bool:
+    """A lift station, peak, hut or saddle."""
+    return (
+        tags.get("aerialway") == "station"
+        or tags.get("natural") in ("peak", "saddle")
+        or tags.get("mountain_pass") == "yes"
+        or tags.get("tourism") in ("alpine_hut", "wilderness_hut")
+    )
+
+
+def _centre(nodes: list) -> tuple[float, float]:
+    return sum(n[1] for n in nodes) / len(nodes), sum(n[2] for n in nodes) / len(nodes)
 
 
 def pbf_url(region: str) -> str:
@@ -69,21 +93,25 @@ def cut_bbox(
 
 
 def read_osm(path: Path) -> OsmData:
-    """Ways with a highway tag and parking positions from a (small) OSM file."""
+    """Ways with a highway tag, parking and finish points from a (small) OSM file."""
     data = OsmData()
     by_id: dict[int, Way] = {}
     for obj in osmium.FileProcessor(str(path)).with_locations():
         if obj.is_node():
             if obj.tags.get("amenity") == "parking":
                 data.parking.append((obj.location.lat, obj.location.lon))
+            if _is_endpoint(obj.tags):
+                data.endpoints.append((obj.location.lat, obj.location.lon))
+            if "name" in obj.tags and _is_label(obj.tags):
+                data.places.append((obj.location.lat, obj.location.lon, obj.tags["name"]))
         elif obj.is_way():
             nodes = [(n.ref, n.lat, n.lon) for n in obj.nodes if n.location.valid()]
             if not nodes:
                 continue
             if obj.tags.get("amenity") == "parking":
-                data.parking.append(
-                    (sum(n[1] for n in nodes) / len(nodes), sum(n[2] for n in nodes) / len(nodes))
-                )
+                data.parking.append(_centre(nodes))
+            if _is_endpoint(obj.tags):
+                data.endpoints.append(_centre(nodes))
             if "highway" in obj.tags:
                 tags = {k: obj.tags[k] for k in WAY_TAGS if k in obj.tags}
                 way = Way(obj.id, nodes, tags)

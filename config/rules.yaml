@@ -1,6 +1,9 @@
 # VK definition (PLAN.md section 1). Tune against benchmarks.
 vk:
-  min_gain_m: 1000
+  # Lowest gain that is listed. Measured courses often come out a bit under 1,000 m.
+  min_gain_m: 900
+  # From this gain on a VK is marked official_gain.
+  official_gain_m: 1000
   max_length_km: 6.0
   # Candidates up to this length are marked official_length (usual VK race length).
   official_max_length_km: 5.0
@@ -25,3 +28,25 @@ disk:
 search:
   # A summit is a trail point with nothing higher within this network distance.
   summit_radius_m: 300
+  # A peak, hut, saddle or lift station this close to a trail point can also be a finish.
+  finish_snap_m: 100
+
+# Variants of the same ascent. The best-scoring one is kept.
+dedupe:
+  # Summits this close (straight line) count as the same.
+  summit_km: 1.0
+  # A further ascent is kept only if less than this share of it runs along a kept one.
+  max_overlap: 0.3
+  # Paths closer together than this count as overlapping.
+  overlap_width_m: 20
+
+# Quality score, 0 to 100 (weights add up to 100).
+score:
+  weights:
+    steepness: 60      # gain / length: 0 at official_gain_m over max_length_km, full at full_gradient
+    marked_trail: 20   # share of length with colour or osmc:symbol
+    difficulty_tags: 15  # share of length with sac_scale
+    access: 5          # full at a road or parking, 0 at max_access_km
+  full_gradient: 0.40
+  # Points taken off a VK with less than official_gain_m.
+  under_official_gain_penalty: 10

@@ -2,7 +2,7 @@
 
 import heapq
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
@@ -29,10 +29,12 @@ class Edge:
     down: float
     coords: tuple  # (lat, lon) from a to b
     way_id: int
+    marked: bool = False  # has a trail marking (colour or osmc:symbol)
+    graded: bool = False  # has a sac_scale difficulty tag
 
     def reversed(self) -> "Edge":
-        return Edge(
-            self.b, self.a, self.length, self.down, self.up, self.coords[::-1], self.way_id
+        return replace(
+            self, a=self.b, b=self.a, up=self.down, down=self.up, coords=self.coords[::-1]
         )
 
 
@@ -41,6 +43,7 @@ class Graph:
     nodes: dict = field(default_factory=dict)  # id -> (lat, lon, ele)
     adj: dict = field(default_factory=dict)  # id -> [Edge leaving it]
     access: set = field(default_factory=set)  # ids on a road or next to parking
+    endpoints: set = field(default_factory=set)  # ids at a peak, hut, saddle or station
 
     def distances(self, sources, cutoff: float = math.inf) -> dict:
         """Network distance in metres from the nearest source, up to cutoff."""
@@ -135,13 +138,17 @@ def build_graph(data: OsmData, dem, rules: dict, bbox=None) -> Graph:
     graph = Graph()
     next_id = -1  # ids for the points added by splitting long pieces
 
-    def add_piece(a: int, b: int, coords: list, way_id: int):
+    def add_piece(a: int, b: int, coords: list, way):
         dense = densify(coords)
         ele = dem.sample([p[0] for p in dense], [p[1] for p in dense])
         if a == b or np.isnan(ele).any():
             return
         up, down = climb_of(ele)
-        edge = Edge(a, b, _length(coords), up, down, tuple(coords), way_id)
+        edge = Edge(
+            a, b, _length(coords), up, down, tuple(coords), way.id,
+            marked=bool(way.tags.get("colour") or way.tags.get("osmc:symbol")),
+            graded=bool(way.tags.get("sac_scale")),
+        )  # fmt: skip
         graph.nodes[a] = (*coords[0], float(ele[0]))
         graph.nodes[b] = (*coords[-1], float(ele[-1]))
         graph.adj.setdefault(a, []).append(edge)
@@ -163,25 +170,29 @@ def build_graph(data: OsmData, dem, rules: dict, bbox=None) -> Graph:
                     next_id -= 1
                 ids.append(segment[-1][0])
                 for a, b, coords in zip(ids, ids[1:], pieces, strict=False):
-                    add_piece(a, b, coords, way.id)
+                    add_piece(a, b, coords, way)
                 segment = [node]
 
     graph.access = road_nodes & graph.nodes.keys()
-    _add_parking(graph, data.parking)
+    graph.access |= _snap(graph, data.parking, PARKING_SNAP_M)
+    graph.endpoints = _snap(graph, data.endpoints, rules["search"]["finish_snap_m"])
     return graph
 
 
-def _add_parking(graph: Graph, parking: list):
-    if not graph.nodes or not parking:
-        return
+def _snap(graph: Graph, points: list, max_m: float) -> set:
+    """The nearest node of each (lat, lon) point that has one within max_m."""
+    found = set()
+    if not graph.nodes or not points:
+        return found
     ids = list(graph.nodes)
     lats = np.array([graph.nodes[n][0] for n in ids])
     lons = np.array([graph.nodes[n][1] for n in ids])
-    for lat, lon in parking:
+    for lat, lon in points:
         # Flat-earth distance is enough at this range.
         dy = (lats - lat) * 111_320
         dx = (lons - lon) * 111_320 * math.cos(math.radians(lat))
         d = np.hypot(dx, dy)
         i = int(d.argmin())
-        if d[i] <= PARKING_SNAP_M:
-            graph.access.add(ids[i])
+        if d[i] <= max_m:
+            found.add(ids[i])
+    return found
