@@ -44,7 +44,7 @@ def load_races(path: Path = RACES_CSV) -> list[Race]:
         ]  # fmt: skip
 
 
-def parse_track(text: str) -> list[list]:
+def parse_track(text: str | bytes) -> list[list]:
     """(lat, lon) lines from GPX tracks and routes, or KML line strings."""
     root = ET.fromstring(text)
     lines = []
@@ -69,15 +69,25 @@ def load_course(spec: str, extract: Path | None = None, data_dir: Path = DATA_DI
             raise FileNotFoundError(f"OSM relation {wanted} is not in {extract}")
         return found[0]
     path = data_dir / "courses" / f"{hashlib.sha1(spec.encode()).hexdigest()[:12]}.xml"
-    if not path.exists():
-        request = urllib.request.Request(spec, headers={"User-Agent": "Mozilla/5.0 vk-finder"})
-        with urllib.request.urlopen(request, timeout=60) as response:
-            body = response.read(MAX_COURSE_BYTES + 1)
-        if len(body) > MAX_COURSE_BYTES:
-            raise ValueError(f"course file is too large: {spec}")
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(body)
-    lines = parse_track(path.read_text(encoding="utf-8"))
+    if path.exists():
+        return _track(path.read_bytes(), spec)
+    request = urllib.request.Request(spec, headers={"User-Agent": "Mozilla/5.0 vk-finder"})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        body = response.read(MAX_COURSE_BYTES + 1)
+    if len(body) > MAX_COURSE_BYTES:
+        raise ValueError(f"course file is too large: {spec}")
+    lines = _track(body, spec)  # an error or bot-check page raises here and is not cached
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(body)
+    return lines
+
+
+def _track(body: bytes, spec: str) -> list[list]:
+    """The lines of a downloaded file; ValueError if it is not a readable track."""
+    try:
+        lines = parse_track(body)
+    except (ET.ParseError, ValueError, TypeError, StopIteration, AttributeError, IndexError) as e:
+        raise ValueError(f"not a GPX or KML file: {spec} ({type(e).__name__})") from None
     if not lines:
         raise ValueError(f"no track in {spec}")
     return lines
